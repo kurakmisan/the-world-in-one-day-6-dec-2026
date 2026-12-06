@@ -29,7 +29,7 @@ MAX_BYTES = 1024 * 1024  # 1 MiB, the competition limit
 # sha256 of the shipped entry.png. main.py refuses any other bytes, so a
 # flipped pixel in the scan data or a truncated download cannot pass.
 EXPECTED_SHA256 = (
-    "bb93aeb282e7ec18f2a719dbbdf0f5f659db3878ebc853717d1fac4f41b1213d"
+    "755272094dc91ae5da16f4082292941cac19e77540c226a79e6d9aca9cd9ba0a"
 )
 
 # Markers the COM (alt-text) segment must carry. They prove the file is
