@@ -26,6 +26,12 @@ EXPECTED_WIDTH = 1024
 EXPECTED_HEIGHT = 1024
 MAX_BYTES = 1024 * 1024  # 1 MiB, the competition limit
 
+# sha256 of the shipped entry.png. main.py refuses any other bytes, so a
+# flipped pixel in the scan data or a truncated download cannot pass.
+EXPECTED_SHA256 = (
+    "bb93aeb282e7ec18f2a719dbbdf0f5f659db3878ebc853717d1fac4f41b1213d"
+)
+
 # Markers the COM (alt-text) segment must carry. They prove the file is
 # the intended page and not some other JPEG that happens to be 1024x1024.
 ALT_HEAD = "THE WORLD IN ONE DAY"
@@ -86,6 +92,14 @@ def _validate(data):
     """Check the shipped image; raise ValueError with a reason if bad."""
     if len(data) > MAX_BYTES:
         raise ValueError(f"entry.png is {len(data)} bytes, over 1 MiB")
+    if data[-2:] != b"\xff\xd9":
+        raise ValueError("entry.png is truncated (missing EOI marker)")
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != EXPECTED_SHA256:
+        raise ValueError(
+            f"entry.png sha256 {digest} does not match the pinned "
+            f"{EXPECTED_SHA256}"
+        )
     width, height = _dimensions(data)
     if (width, height) != (EXPECTED_WIDTH, EXPECTED_HEIGHT):
         raise ValueError(
